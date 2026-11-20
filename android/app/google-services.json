@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "839847626590",
+    "project_id": "merxsell-project",
+    "storage_bucket": "merxsell-project.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:839847626590:android:7e94a633b0fce11119b1cf",
+        "android_client_info": {
+          "package_name": "com.merxsell.fintech"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "839847626590-c1ndatpi7vi0iocomicgap35159mkltp.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.merxsell.fintech",
+            "certificate_hash": "d87ffa6c0597183e82ea42a8a061a0c0aa229a1f"
+          }
+        },
+        {
+          "client_id": "839847626590-t0o78nu5ouh1olcjrcnlgl0umr89i5dr.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDW7NEAEW6QbhRQeIA2rBVbNYldXVQp7Xk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "839847626590-t0o78nu5ouh1olcjrcnlgl0umr89i5dr.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "839847626590-fpuuq2q3k65q6phsd8ga8b95oinm5dl9.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.merxsell.fintechWorkspace"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

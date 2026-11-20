@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../viewmodels/auth_viewmodel.dart';
 import 'login_screen.dart';
-//import 'dashboard_screen.dart';
 
 class RootScreen extends StatefulWidget {
   const RootScreen({super.key});
@@ -26,15 +25,36 @@ class _RootScreenState extends State<RootScreen>{
   Widget build(BuildContext context) {
     final vm = context.watch<AuthViewModel>();
 
+    final Widget activeScreen;
+
     if(vm.isCheckingSession){
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
+      activeScreen = const Scaffold(
+        key: ValueKey('checking_session'),
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CircularProgressIndicator(),
+              SizedBox(height: 16),
+              Text('Verificando sesion segura...'),
+            ],
+          )
+        )
+      );
+    } else if(vm.isAutheticated){
+      activeScreen = const KeyedSubtree(
+        key: ValueKey('master_list'),
+        child: MasterListScreen(),
+      );
+    } else {
+      activeScreen = const KeyedSubtree(
+        key: ValueKey('login'),
+        child: LoginScreen(),
       );
     }
-    if(vm.isAutheticated){
-      return const MasterListScreen();
-    }
-
-    return const LoginScreen();
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 250),
+      child: activeScreen,
+    );
   }
 }

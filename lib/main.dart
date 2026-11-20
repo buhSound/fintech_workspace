@@ -9,11 +9,20 @@ import 'services/device_interop_service.dart';
 import 'ui/screens/root_screen.dart';
 import 'viewmodels/subscription_viewmodel.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import 'services/auth_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await Hive.initFlutter();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+  await GoogleSignIn.instance.initialize();
+
   Hive.registerAdapter(SubscriptionAdapter());
   final subscriptionBox = await Hive.openBox<Subscription>('subscriptionsBox');
 
@@ -29,6 +38,9 @@ class FintechApp extends StatelessWidget{
   Widget build(BuildContext context){
     return MultiProvider(
         providers: [
+          Provider<AuthService>(
+            create: (_) => AuthService(),
+          ),
           Provider<BiometricAuthService>(
             create: (_) => BiometricAuthService(),
           ),
@@ -43,6 +55,7 @@ class FintechApp extends StatelessWidget{
 
           ChangeNotifierProvider<AuthViewModel>(
             create: (context) => AuthViewModel(
+              authService: context.read<AuthService>(),
               biometricService: context.read<BiometricAuthService>(),
               secureStorage: context.read<SecureStorageService>(),
             ),
