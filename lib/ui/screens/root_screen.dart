@@ -41,7 +41,7 @@ class _RootScreenState extends State<RootScreen>{
           )
         )
       );
-    } else if(vm.isAutheticated){
+    } else if(vm.isAuthenticated){
       activeScreen = const KeyedSubtree(
         key: ValueKey('master_list'),
         child: MasterListScreen(),

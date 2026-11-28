@@ -1,38 +1,34 @@
-import 'package:fintech_workspace/domain/models/subscription.dart';
-import 'package:flutter/material.dart';
+//Servicios externos
+import 'package:fintech_workspace/services/firestore_subscription_service.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter/material.dart';
+//Archivos
+import 'package:google_sign_in/google_sign_in.dart';
 import 'services/secure_storage_service.dart';
 import 'services/biometric_auth_service.dart';
 import 'viewmodels/auth_viewmodel.dart';
-import 'ui/screens/login_screen.dart';
 import 'services/device_interop_service.dart';
 import 'ui/screens/root_screen.dart';
 import 'viewmodels/subscription_viewmodel.dart';
-import 'package:hive_flutter/hive_flutter.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
-import 'package:google_sign_in/google_sign_in.dart';
 import 'services/auth_service.dart';
+import 'ui/theme/app_theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Hive.initFlutter();
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
   await GoogleSignIn.instance.initialize();
 
-  Hive.registerAdapter(SubscriptionAdapter());
-  final subscriptionBox = await Hive.openBox<Subscription>('subscriptionsBox');
-
-  runApp(FintechApp(subscriptionBox: subscriptionBox));
+  runApp(const FintechApp());
 }
 
 class FintechApp extends StatelessWidget{
-  final Box<Subscription> subscriptionBox;
 
-  const FintechApp({super.key, required this.subscriptionBox});
+  const FintechApp({super.key});
 
   @override
   Widget build(BuildContext context){
@@ -40,6 +36,9 @@ class FintechApp extends StatelessWidget{
         providers: [
           Provider<AuthService>(
             create: (_) => AuthService(),
+          ),
+          Provider<FirestoreSubscriptionService>(
+            create: (_) => FirestoreSubscriptionService(),
           ),
           Provider<BiometricAuthService>(
             create: (_) => BiometricAuthService(),
@@ -61,17 +60,28 @@ class FintechApp extends StatelessWidget{
             ),
           ),
 
-          ChangeNotifierProvider<SubscriptionViewModel>(
-            create: (_) => SubscriptionViewModel(box: subscriptionBox),
+          ChangeNotifierProxyProvider<AuthViewModel, SubscriptionViewModel>(
+            create: (context) =>
+              SubscriptionViewModel(
+                firestoreService: context.read<FirestoreSubscriptionService>(),
             ),
+            update: (context, authVM, subscriptionVM){
+              final vm = subscriptionVM ??
+                  SubscriptionViewModel(firestoreService:
+                    context.read<FirestoreSubscriptionService>(),
+                );
+              vm.syncUser(authVM.currentUser?.uid);
+              return vm;
+            }
+          ),
         ],
+      //llamado a app_theme
       child: MaterialApp(
         title: 'Merxsell',
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: Colors.blueAccent),
-          useMaterial3: true,
-        ),
+        theme: AppTheme.lightTheme,
+        darkTheme: AppTheme.darkTheme,
+        themeMode: ThemeMode.system,
         home: const RootScreen(),
       ),
     );

@@ -48,7 +48,7 @@ class _LoginScreenState extends State<LoginScreen> {
     if (email.isEmpty || !email.contains('@')) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Ingresa tu correo electrónico primero para restablecer tu clave.'),
+          content: Text('Ingresa tu correo electronico primero para restablecer tu clave.'),
         ),
       );
       return;
@@ -60,7 +60,7 @@ class _LoginScreenState extends State<LoginScreen> {
     if (sent && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Se envió un enlace de recuperación a $email.'),
+          content: Text('Se envio un enlace de recuperacion a $email.'),
         ),
       );
     }
@@ -89,7 +89,7 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  /// Vista 1: Usuario sin sesión activa (Email/Password + Registro + Google)
+ //NO Conexion activa
   Widget _buildCredentialsView(
       BuildContext context,
       AuthViewModel authVM,
@@ -126,7 +126,7 @@ class _LoginScreenState extends State<LoginScreen> {
               Text(
                 _isRegisterMode
                     ? 'Registra tu correo para proteger tus suscripciones'
-                    : 'Inicia sesión para acceder a tu espacio financiero',
+                    : 'Inicia sesion para acceder a tu espacio financiero Merxsell',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: colorScheme.onSurfaceVariant),
               ),
@@ -143,7 +143,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 keyboardType: TextInputType.emailAddress,
                 textInputAction: TextInputAction.next,
                 decoration: InputDecoration(
-                  labelText: 'Correo electrónico',
+                  labelText: 'Correo electronico',
                   prefixIcon: const Icon(Icons.email_outlined),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
@@ -151,9 +151,9 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 validator: (value) {
                   final text = value?.trim() ?? '';
-                  if (text.isEmpty) return 'Ingresa tu correo electrónico.';
+                  if (text.isEmpty) return 'Ingresa tu correo electronico.';
                   if (!text.contains('@') || !text.contains('.')) {
-                    return 'Ingresa un correo válido.';
+                    return 'Correo Invalido. Reintenta.';
                   }
                   return null;
                 },
@@ -224,7 +224,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   alignment: Alignment.centerRight,
                   child: TextButton(
                     onPressed: authVM.isLoading ? null : _handlePasswordReset,
-                    child: const Text('¿Olvidaste tu contraseña?'),
+                    child: const Text('Olvidaste tu contraseña?'),
                   ),
                 ),
               ],
@@ -251,7 +251,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 )
                     : Text(
-                  _isRegisterMode ? 'Crear cuenta' : 'Iniciar sesión',
+                  _isRegisterMode ? 'Crear cuenta' : 'Iniciar sesion',
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -303,8 +303,8 @@ class _LoginScreenState extends State<LoginScreen> {
                 onPressed: authVM.isLoading ? null : _toggleAuthMode,
                 child: Text(
                   _isRegisterMode
-                      ? '¿Ya tienes cuenta? Inicia sesión'
-                      : '¿No tienes cuenta? Regístrate aquí',
+                      ? 'Ya tienes cuenta? Inicia sesion'
+                      : 'No tienes cuenta? Registrate aqui',
                 ),
               ),
             ],
@@ -314,13 +314,13 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  /// Vista 2: Usuario con sesión persistida en Firebase (Desbloqueo Biométrico)
+  //Desbloqueo Biometrico
   Widget _buildBiometricUnlockView(
       BuildContext context,
       AuthViewModel authVM,
       ColorScheme colorScheme,
       ) {
-    final userEmail = authVM.currentUser?.email ?? 'Sesión activa';
+    final userEmail = authVM.currentUser?.email ?? 'Sesion activa';
 
     return Padding(
       padding: const EdgeInsets.all(24.0),

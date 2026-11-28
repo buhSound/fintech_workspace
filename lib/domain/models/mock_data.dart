@@ -1,36 +1,41 @@
 import 'subscription.dart';
 
-final List<Subscription> mockSubscriptions = [
+DateTime _daysFromToday(int days) {
+  final now = DateTime.now();
+  return DateTime(now.year, now.month, now.day).add(Duration(days: days));
+}
+
+List<Subscription> mockSubscriptions = [
   Subscription(
     id: 'sub_001',
     name: 'Netflix Premium',
     monthlyCost: 11790,
-    nextBillingDate: DateTime.now().add(const Duration(days:12)),
+    nextBillingDate: _daysFromToday(12),
     logoAssetPath: 'assets/images/netflix.png',
-    sharedWith: ['Papá', 'Mamá'],
+    sharedWith: const ['Papá', 'Mamá'],
   ),
   Subscription(
     id: 'sub_002',
     name: 'Spotify Familiar',
     monthlyCost: 6290,
-    nextBillingDate: DateTime.now().add(const Duration(days:3)),
+    nextBillingDate: _daysFromToday(3),
     logoAssetPath: 'assets/images/spotify.png',
-    sharedWith: ['Compañero 1', 'Compañero 2', 'Compañero 3'],
+    sharedWith: const ['Compañero 1', 'Compañero 2', 'Compañero 3'],
   ),
   Subscription(
     id: 'sub_003',
     name: 'AWS Cloud (EC2)',
     monthlyCost: 8500,
-    nextBillingDate: DateTime.now().add(const Duration(days: 20)),
+    nextBillingDate: _daysFromToday(20),
     logoAssetPath: 'assets/images/aws.png',
-    sharedWith: [],
+    sharedWith: const [],
   ),
   Subscription(
     id: 'sub_004',
     name: 'Gimnasio Smartfit Talca',
     monthlyCost: 16900,
-    nextBillingDate: DateTime.now().add(const Duration(days: 7)),
+    nextBillingDate: _daysFromToday(67),
     logoAssetPath: 'assets/images/gym.png',
-    sharedWith: [],
+    sharedWith: const [],
   ),
 ];

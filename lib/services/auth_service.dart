@@ -75,7 +75,11 @@ class AuthService {
 
   //Cerrar sesion en todos lados
   Future<void> signOut() async {
-    await _googleSignIn.signOut();
+    try {
+      await _googleSignIn.signOut();
+    } catch (_){
+      //ignorara fallos de sign-in
+    }
     await _firebaseAuth.signOut();
   }
 

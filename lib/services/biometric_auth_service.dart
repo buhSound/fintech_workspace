@@ -3,13 +3,15 @@ import 'package:flutter/services.dart';
 
 class BiometricAuthService {
   final LocalAuthentication _auth = LocalAuthentication();
-
+  //Correccion bug logico
   Future<bool> isBiometricAvailable() async{
     try{
-      final canAuthenticateWithBiometrics = await _auth.canCheckBiometrics;
+      final canCheck = await _auth.canCheckBiometrics;
       final isSupported = await _auth.isDeviceSupported();
+      if(!canCheck || !isSupported) return false;
 
-      return canAuthenticateWithBiometrics || isSupported;
+      final enrolled = await _auth.getAvailableBiometrics();
+      return enrolled.isNotEmpty;
     } on PlatformException catch(_) {
       return false;
     }

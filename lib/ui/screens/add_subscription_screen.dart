@@ -15,7 +15,16 @@ class _AddSubscriptionScreenState extends State<AddSubscriptionScreen>{
   final _nameController = TextEditingController();
   final _costController = TextEditingController();
   final _sharedWithController = TextEditingController();
-  DateTime _selectedDate = DateTime.now();
+
+  late DateTime _selectedDate;
+  bool _isSaving = false;
+
+  @override
+  void initState(){
+    super.initState();
+    final now = DateTime.now();
+    _selectedDate = DateTime(now.year, now.month, now.day);
+  }
 
   @override
   void dispose() {
@@ -25,10 +34,14 @@ class _AddSubscriptionScreenState extends State<AddSubscriptionScreen>{
     super.dispose();
   }
   Future<void> _pickDate(BuildContext context) async {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final initial = _selectedDate.isBefore(today) ? today : _selectedDate;
+
     final DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: _selectedDate,
-      firstDate: DateTime.now(), // No permite fechas en el pasado
+      initialDate: initial,
+      firstDate: today, // No permite fechas en el pasado
       lastDate: DateTime(2101),
     );
     if (picked != null && picked != _selectedDate) {
@@ -36,30 +49,41 @@ class _AddSubscriptionScreenState extends State<AddSubscriptionScreen>{
     }
   }
 
-  void _saveSubscription(){
-    if(_formKey.currentState!.validate()){
-      final String newId = 'sub_${DateTime.now().millisecondsSinceEpoch}';
+  Future<void> _saveSubscription() async {
+    if(_isSaving || !_formKey.currentState!.validate()) return;
 
-      //transforma texto a lista
-      final List<String> sharedList = _sharedWithController.text
-        .split(',')
-        .map((name) => name.trim())
-        .where((name) => name.isNotEmpty)
-        .toList();
+    setState(() => _isSaving = true);
 
-      final newSub = Subscription(
-        id: newId,
-        name: _nameController.text.trim(),
-        monthlyCost: int.parse(_costController.text.trim()),
-        nextBillingDate: _selectedDate,
-        logoAssetPath: 'assets/images/card.png',
-        sharedWith: sharedList,
+    final String newId = 'sub_${DateTime.now().millisecondsSinceEpoch}';
+    //transforma texto a lista
+    final List<String> sharedList = _sharedWithController.text
+      .split(',')
+      .map((name) => name.trim())
+      .where((name) => name.isNotEmpty)
+      .toList();
+
+    final newSub = Subscription(
+      id: newId,
+      name: _nameController.text.trim(),
+      monthlyCost: int.parse(_costController.text.trim()),
+      nextBillingDate: _selectedDate,
+      logoAssetPath: 'assets/images/card.png',
+      sharedWith: sharedList,
+    );
+
+    final vm = context.read<SubscriptionViewModel>();
+    await vm.addSubscription(newSub);
+
+    if(!mounted) return;
+
+    if(vm.errorMessage != null) {
+      setState(() => _isSaving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(vm.errorMessage!)),
       );
-
-      context.read<SubscriptionViewModel>().addSubscription(newSub);
-
-      Navigator.pop(context);
+      return;
     }
+    Navigator.pop(context);
   }
 
   @override
@@ -82,8 +106,13 @@ class _AddSubscriptionScreenState extends State<AddSubscriptionScreen>{
                   border: OutlineInputBorder(),
                   prefixIcon: Icon(Icons.title),
                 ),
-                validator: (value) =>
-                value == null || value.isEmpty ? 'Ingresa un nombre' : null,
+                validator: (value) {
+                  final parsed = int.tryParse(value?.trim() ?? '');
+                  if(parsed == null) return 'Ingresa SOLO numeros';
+                  if(parsed <= 0) return 'El costo debe ser mayor a 0';
+                  return null;
+                },
+
               ),
               const SizedBox(height: 16),
 
@@ -122,7 +151,7 @@ class _AddSubscriptionScreenState extends State<AddSubscriptionScreen>{
               const SizedBox(height: 32),
 
               ElevatedButton(
-                onPressed: _saveSubscription,
+                onPressed: _isSaving ? null : _saveSubscription,
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(

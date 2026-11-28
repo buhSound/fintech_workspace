@@ -4,7 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 class DeviceInteropService {
   //Menu nativo para compartir archivos en el telefono
   Future<void> shareContent(String text, {String? subject}) async{
-    await Share.share(text, subject: subject);
+    await SharePlus.instance.share(ShareParams(text: text, subject: subject));
   }
 
   Future<void> openWebLink(String urlString) async{
@@ -22,7 +22,7 @@ class DeviceInteropService {
       scheme: 'mailto',
       path: 'diegocontreras1257@gmail.com',
       query: _encodeQueryParameters(<String, String>{
-        'subject': 'Ayuda con mi cuenta Fintech Workspace',
+        'subject': 'Ayuda con mi cuenta Merxsell',
     }),
     );
     if(await canLaunchUrl(emailLaunchUri)){

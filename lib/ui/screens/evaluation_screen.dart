@@ -46,7 +46,7 @@ class _EvaluationScreenState extends State<EvaluationScreen> {
     }
 
     final buffer = StringBuffer();
-    buffer.writeln('📋 Feedback de Evaluación - Fintech Workspace\n');
+    buffer.writeln('📋 Feedback de Evaluación - Merxsell\n');
 
     _evaluationData?.forEach((categoryName, questions) {
       buffer.writeln('--- ${categoryName.toUpperCase().replaceAll('_', ' ')} ---');
@@ -158,7 +158,7 @@ class _EvaluationScreenState extends State<EvaluationScreen> {
                 const SizedBox(height: 8),
 
                 // Iteramos sobre las preguntas de cada categoría
-                ...questions.map((q) => _buildQuestionCard(q)).toList(),
+                ...questions.map((q) => _buildQuestionCard(q)),
                 const Divider(height: 32),
               ],
             );

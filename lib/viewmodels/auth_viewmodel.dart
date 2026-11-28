@@ -19,12 +19,10 @@ class AuthViewModel extends ChangeNotifier{
   String? _errorMessage;
 
   AuthViewModel({
-    required AuthService authService,
-    required BiometricAuthService biometricService,
-    required SecureStorageService secureStorage,
-  }) : _authService = authService,
-        _biometricService = biometricService,
-      _secureStorage = secureStorage{
+    required this._authService,
+    required this._biometricService,
+    required this._secureStorage,
+  }) {
     _currentUser = _authService.currentUser;
     _authSub = _authService.authStateChanges.listen((user){
       _currentUser = user;
@@ -38,7 +36,7 @@ class AuthViewModel extends ChangeNotifier{
   User? get currentUser => _currentUser;
   bool get hasActiveSession => _currentUser != null;
   bool get isLoading => _isLoading;
-  bool get isAutheticated => _currentUser != null && _isUnlocked;
+  bool get isAuthenticated => _currentUser != null && _isUnlocked;
   bool get isCheckingSession => _isCheckingSession;
   String? get errorMessage => _errorMessage;
 
@@ -131,7 +129,6 @@ class AuthViewModel extends ChangeNotifier{
       _isUnlocked = true;
       _errorMessage = null;
       _setLoading(false);
-      notifyListeners();
     } else {
       _setError('Huella no reconocida o autenticacion cancelada');
     }

@@ -19,40 +19,45 @@ class SubscriptionCard extends StatelessWidget{
         return '\$ $str';
     }
 
+    //Mejora de contexto
+    String _billingSubtitle(int days){
+        if(days == 0) return 'Cobro programado para hoy';
+        if(days == 1) return 'Proximo cobro para mañana';
+        return 'Proximo cobro en $days dias';
+    }
+
     @override
     Widget build(BuildContext context){
         final theme = Theme.of(context);
+        final isShared = subscription.sharedWith.isNotEmpty;
 
         return Card(
-            elevation: 2,
             margin: const EdgeInsets.only(bottom: 16.0),
-
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-            clipBehavior: Clip.antiAlias,
             child: InkWell(
                 onTap: onTap,
                 child: Padding(
                     padding: const EdgeInsets.all(16.0),
                     child: Row(
                         children: [
-                            ClipRRect(
-                                borderRadius: BorderRadius.circular(12),
-                                child: Image.asset(
-                                    subscription.logoAssetPath,
-                                    width: 56,
-                                    height: 56,
-                                    fit: BoxFit.cover,
-
-                                    errorBuilder: (context, error, stackTrace) => Container(
-                                        width: 56, 
+                            Hero(
+                                tag: subscription.id,
+                                child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(12),
+                                    child: Image.asset(
+                                        subscription.logoAssetPath,
+                                        width: 56,
                                         height: 56,
-                                        color: theme.colorScheme.surfaceContainerHighest,
-                                        child: const Icon(Icons.image_not_supported),
+                                        fit: BoxFit.cover,
+                                        errorBuilder: (context, error, stackTrace) => Container(
+                                            width: 56,
+                                            height: 56,
+                                            color: theme.colorScheme.surfaceContainerHighest,
+                                            child: const Icon(Icons.image_not_supported),
+                                        ),
                                     ),
                                 ),
                             ),
                             const SizedBox(width: 16),
-
                             Expanded(
                                 child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -67,11 +72,30 @@ class SubscriptionCard extends StatelessWidget{
                                         ),
                                         const SizedBox(height: 4),
                                         Text(
-                                            'Proximo cobro en ${subscription.daysUntilBilling} dias',
+                                            _billingSubtitle(subscription.daysUntilBilling),
                                             style: theme.textTheme.bodyMedium?.copyWith(
                                                 color: theme.colorScheme.onSurfaceVariant,
                                             ),
                                         ),
+                                        if (isShared) ...[
+                                            const SizedBox(height: 4),
+                                            Row(
+                                                children: [
+                                                    Icon(
+                                                        Icons.group,
+                                                        size: 14,
+                                                        color: theme.colorScheme.secondary,
+                                                    ),
+                                                    const SizedBox(width: 4),
+                                                    Text(
+                                                        'Compartida (${subscription.sharedWith.length + 1})',
+                                                        style: theme.textTheme.labelSmall?.copyWith(
+                                                            color: theme.colorScheme.secondary,
+                                                        ),
+                                                    ),
+                                                ],
+                                            ),
+                                        ],
                                     ],
                                 ),
                             ),
