@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import '../services/notification_service.dart';
 import 'package:flutter/foundation.dart';
 import '../domain/models/subscription.dart';
 import "../domain/models/mock_data.dart";
@@ -6,6 +9,7 @@ import 'dart:async';
 
 class SubscriptionViewModel extends ChangeNotifier {
   final FirestoreSubscriptionService _firestoreService;
+  final NotificationService _notificationService;
 
   StreamSubscription<List<Subscription>>? _subscriptionsSub;
   String? _currentUid;
@@ -16,6 +20,7 @@ class SubscriptionViewModel extends ChangeNotifier {
   
   SubscriptionViewModel({
     required this._firestoreService,
+    required this._notificationService,
 });
 
   List <Subscription> get subscriptions => List.unmodifiable(_subscriptions);
@@ -30,6 +35,7 @@ class SubscriptionViewModel extends ChangeNotifier {
     if(_currentUid == uid) return;
     
     _currentUid = uid;
+    unawaited(_notificationService.syncUserToken(uid));
     _subscriptionsSub?.cancel();
     _subscriptionsSub = null;
     _errorMessage = null;
@@ -55,6 +61,7 @@ class SubscriptionViewModel extends ChangeNotifier {
 
     _subscriptionsSub = _firestoreService.watchSubscriptions(uid).listen(
         (items){
+          unawaited(_notificationService.notifyUpcomingBillings(items));
           _subscriptions = items;
           _isLoading = false;
           _errorMessage = null;
@@ -67,20 +74,49 @@ class SubscriptionViewModel extends ChangeNotifier {
         },
     );
   }
-  Future<void> addSubscription(Subscription subscription) async {
+
+  //Verificar conexion e impedir la creacion de suscripciones sin internet
+  Future<bool> _hasInternetConnection()async {
+    if(kIsWeb) return true;
+    try{
+      final result = await InternetAddress.lookup('firestore.googleapis.com')
+          .timeout(const Duration(seconds: 3));
+      return result.isNotEmpty && result.first.rawAddress.isNotEmpty;
+    } catch(_){
+      return false;
+    }
+  }
+  Future<bool> addSubscription(Subscription subscription) async {
     final uid = _currentUid;
     if (uid == null) {
       _errorMessage = 'Debes iniciar sesion para guardar suscripciones.';
       _notifySafely();
-      return;
+      return false;
+    }
+
+    final isOnline = await _hasInternetConnection();
+    if(!isOnline) {
+      _errorMessage =
+          'No estas conectado a la red. No puedes crear una nueva suscripcion';
+      _notifySafely();
+      return false;
     }
 
     try {
       _errorMessage = null;
-      await _firestoreService.saveSubscription(uid, subscription);
+      await _firestoreService
+          .saveSubscription(uid, subscription)
+          .timeout(const Duration(seconds: 8));
+      return true;
+    } on TimeoutException{
+      _errorMessage =
+          'La conexion tardo demasiado. Intente mas tarde';
+      _notifySafely();
+      return false;
     } catch (e) {
       _errorMessage = 'No se pudo guardar la suscripcion: $e';
       _notifySafely();
+      return false;
     }
   }
 
@@ -108,5 +144,10 @@ class SubscriptionViewModel extends ChangeNotifier {
     _isDisposed = true;
     _subscriptionsSub?.cancel();
     super.dispose();
+  }
+
+  void clearError(){
+    _errorMessage = null;
+    _notifySafely();
   }
 }

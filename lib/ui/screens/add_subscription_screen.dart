@@ -101,23 +101,24 @@ class _AddSubscriptionScreenState extends State<AddSubscriptionScreen>{
             children: [
               TextFormField(
                 controller: _nameController,
+                enabled: !_isSaving,
                 decoration: const InputDecoration(
                   labelText: 'Ej: ChatGPT',
                   border: OutlineInputBorder(),
                   prefixIcon: Icon(Icons.title),
                 ),
                 validator: (value) {
-                  final parsed = int.tryParse(value?.trim() ?? '');
-                  if(parsed == null) return 'Ingresa SOLO numeros';
-                  if(parsed <= 0) return 'El costo debe ser mayor a 0';
+                  if(value == null || value.trim().isEmpty){
+                    return 'Ingresa un nombre';
+                  }
                   return null;
                 },
-
               ),
               const SizedBox(height: 16),
 
               TextFormField(
                 controller: _costController,
+                enabled: !_isSaving,
                 decoration: const InputDecoration(
                   labelText: 'Costo mensual (CLP)',
                   border: OutlineInputBorder(),
@@ -125,8 +126,11 @@ class _AddSubscriptionScreenState extends State<AddSubscriptionScreen>{
                 ),
                 keyboardType: TextInputType.number,
                 validator: (value) {
-                  if (value == null || value.isEmpty) return 'Ingresa un costo';
-                  if (int.tryParse(value) == null) return 'Ingresa solo numeros';
+                  final text = value?.trim() ?? '';
+                  if(text.isEmpty) return 'Ingresa un costo';
+                  final parsed = int.tryParse(text);
+                  if(parsed == null) return 'Ingresa solo numeros';
+                  if(parsed<= 0) return 'El costo debe ser mayo a 0';
                   return null;
                 },
               ),
@@ -134,6 +138,7 @@ class _AddSubscriptionScreenState extends State<AddSubscriptionScreen>{
 
               TextFormField(
                 controller: _sharedWithController,
+                enabled: !_isSaving,
                 decoration: const InputDecoration(
                   labelText: 'Compartir con (nombres separados por coma)',
                   hintText: 'Ej. Diego, Tobby, Gian',
@@ -158,7 +163,16 @@ class _AddSubscriptionScreenState extends State<AddSubscriptionScreen>{
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                child: const Text('Guardar Suscripcion', style: TextStyle(fontSize: 16)),
+                child: _isSaving
+                  ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2.5),
+                )
+                  : const Text(
+                  'Guardar Suscripcion',
+                  style: TextStyle(fontSize:  16),
+                ),
               ),
             ],
           ),
