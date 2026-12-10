@@ -17,6 +17,10 @@ import 'services/auth_service.dart';
 import 'ui/theme/app_theme.dart';
 import 'services/notification_service.dart';
 
+///Internalizacion i18n
+import 'l10n/app_localizations.dart';
+import 'viewmodels/locale_viewmodel.dart';
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -60,6 +64,10 @@ class FintechApp extends StatelessWidget{
             create: (_) => DeviceInteropService(),
           ),
 
+          ChangeNotifierProvider<LocaleViewModel>(
+            create: (_) => LocaleViewModel(),
+          ),
+
           ChangeNotifierProvider<AuthViewModel>(
             create: (context) => AuthViewModel(
               authService: context.read<AuthService>(),
@@ -87,13 +95,21 @@ class FintechApp extends StatelessWidget{
           ),
         ],
       //llamado a app_theme
-      child: MaterialApp(
-        title: 'Merxsell',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.lightTheme,
-        darkTheme: AppTheme.darkTheme,
-        themeMode: ThemeMode.system,
-        home: const RootScreen(),
+      child: Consumer<LocaleViewModel>(
+        builder: (context, localeVM, _){
+          return MaterialApp(
+            title: 'Merxsell',
+            debugShowCheckedModeBanner: false,
+            locale: localeVM.locale,
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+
+            theme: AppTheme.lightTheme,
+            darkTheme: AppTheme.darkTheme,
+            themeMode: ThemeMode.system,
+            home: const RootScreen(),
+          );
+        }
       ),
     );
   }

@@ -2,15 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../domain/models/subscription.dart';
+import '../../l10n/app_localizations.dart';
 import '../../viewmodels/subscription_viewmodel.dart';
 
-class AddSubscriptionScreen extends StatefulWidget{
+class AddSubscriptionScreen extends StatefulWidget {
   const AddSubscriptionScreen({super.key});
 
   @override
   State<AddSubscriptionScreen> createState() => _AddSubscriptionScreenState();
 }
-class _AddSubscriptionScreenState extends State<AddSubscriptionScreen>{
+
+class _AddSubscriptionScreenState extends State<AddSubscriptionScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _costController = TextEditingController();
@@ -20,7 +22,7 @@ class _AddSubscriptionScreenState extends State<AddSubscriptionScreen>{
   bool _isSaving = false;
 
   @override
-  void initState(){
+  void initState() {
     super.initState();
     final now = DateTime.now();
     _selectedDate = DateTime(now.year, now.month, now.day);
@@ -33,6 +35,7 @@ class _AddSubscriptionScreenState extends State<AddSubscriptionScreen>{
     _sharedWithController.dispose();
     super.dispose();
   }
+
   Future<void> _pickDate(BuildContext context) async {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
@@ -41,7 +44,7 @@ class _AddSubscriptionScreenState extends State<AddSubscriptionScreen>{
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: initial,
-      firstDate: today, // No permite fechas en el pasado
+      firstDate: today,
       lastDate: DateTime(2101),
     );
     if (picked != null && picked != _selectedDate) {
@@ -50,17 +53,17 @@ class _AddSubscriptionScreenState extends State<AddSubscriptionScreen>{
   }
 
   Future<void> _saveSubscription() async {
-    if(_isSaving || !_formKey.currentState!.validate()) return;
+    FocusScope.of(context).unfocus();
+    if (_isSaving || !_formKey.currentState!.validate()) return;
 
     setState(() => _isSaving = true);
 
     final String newId = 'sub_${DateTime.now().millisecondsSinceEpoch}';
-    //transforma texto a lista
     final List<String> sharedList = _sharedWithController.text
-      .split(',')
-      .map((name) => name.trim())
-      .where((name) => name.isNotEmpty)
-      .toList();
+        .split(',')
+        .map((name) => name.trim())
+        .where((name) => name.isNotEmpty)
+        .toList();
 
     final newSub = Subscription(
       id: newId,
@@ -72,25 +75,38 @@ class _AddSubscriptionScreenState extends State<AddSubscriptionScreen>{
     );
 
     final vm = context.read<SubscriptionViewModel>();
-    await vm.addSubscription(newSub);
+    final saved = await vm.addSubscription(newSub);
 
-    if(!mounted) return;
+    if (!mounted) return;
 
-    if(vm.errorMessage != null) {
-      setState(() => _isSaving = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(vm.errorMessage!)),
-      );
+    if (!saved) {
+      final l10n = AppLocalizations.of(context)!;
+      final errorMsg = vm.errorMessage ?? l10n.offlineSaveError;
+      vm.clearError();
+
+      ScaffoldMessenger.of(context)
+        ..clearSnackBars()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(errorMsg),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+
+      Navigator.pop(context);
       return;
     }
+
     Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Nueva Suscripcion'),
+        title: Text(l10n.newSubscriptionTitle),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24.0),
@@ -102,14 +118,14 @@ class _AddSubscriptionScreenState extends State<AddSubscriptionScreen>{
               TextFormField(
                 controller: _nameController,
                 enabled: !_isSaving,
-                decoration: const InputDecoration(
-                  labelText: 'Ej: ChatGPT',
-                  border: OutlineInputBorder(),
-                  prefixIcon: Icon(Icons.title),
+                decoration: InputDecoration(
+                  labelText: l10n.subscriptionNameLabel,
+                  border: const OutlineInputBorder(),
+                  prefixIcon: const Icon(Icons.title),
                 ),
                 validator: (value) {
-                  if(value == null || value.trim().isEmpty){
-                    return 'Ingresa un nombre';
+                  if (value == null || value.trim().isEmpty) {
+                    return l10n.subscriptionNameRequired;
                   }
                   return null;
                 },
@@ -119,18 +135,18 @@ class _AddSubscriptionScreenState extends State<AddSubscriptionScreen>{
               TextFormField(
                 controller: _costController,
                 enabled: !_isSaving,
-                decoration: const InputDecoration(
-                  labelText: 'Costo mensual (CLP)',
-                  border: OutlineInputBorder(),
-                  prefixIcon: Icon(Icons.attach_money),
+                decoration: InputDecoration(
+                  labelText: l10n.monthlyCostLabel,
+                  border: const OutlineInputBorder(),
+                  prefixIcon: const Icon(Icons.attach_money),
                 ),
                 keyboardType: TextInputType.number,
                 validator: (value) {
                   final text = value?.trim() ?? '';
-                  if(text.isEmpty) return 'Ingresa un costo';
+                  if (text.isEmpty) return l10n.monthlyCostRequired;
                   final parsed = int.tryParse(text);
-                  if(parsed == null) return 'Ingresa solo numeros';
-                  if(parsed<= 0) return 'El costo debe ser mayo a 0';
+                  if (parsed == null) return l10n.monthlyCostInvalidNumber;
+                  if (parsed <= 0) return l10n.monthlyCostMustBePositive;
                   return null;
                 },
               ),
@@ -139,19 +155,21 @@ class _AddSubscriptionScreenState extends State<AddSubscriptionScreen>{
               TextFormField(
                 controller: _sharedWithController,
                 enabled: !_isSaving,
-                decoration: const InputDecoration(
-                  labelText: 'Compartir con (nombres separados por coma)',
-                  hintText: 'Ej. Diego, Tobby, Gian',
-                  border: OutlineInputBorder(),
-                  prefixIcon: Icon(Icons.group_add),
+                decoration: InputDecoration(
+                  labelText: l10n.shareWithLabel,
+                  hintText: l10n.shareWithHint,
+                  border: const OutlineInputBorder(),
+                  prefixIcon: const Icon(Icons.group_add),
                 ),
               ),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Fecha del proximo cobro'),
-                subtitle: Text('${_selectedDate.day}/${_selectedDate.month}/${_selectedDate.year}'),
+                title: Text(l10n.nextBillingDateLabel),
+                subtitle: Text(
+                  '${_selectedDate.day}/${_selectedDate.month}/${_selectedDate.year}',
+                ),
                 trailing: const Icon(Icons.calendar_month),
-                onTap: () => _pickDate(context),
+                onTap: _isSaving ? null : () => _pickDate(context),
               ),
               const SizedBox(height: 32),
 
@@ -164,14 +182,14 @@ class _AddSubscriptionScreenState extends State<AddSubscriptionScreen>{
                   ),
                 ),
                 child: _isSaving
-                  ? const SizedBox(
-                      height: 20,
-                      width: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2.5),
+                    ? const SizedBox(
+                  height: 20,
+                  width: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2.5),
                 )
-                  : const Text(
-                  'Guardar Suscripcion',
-                  style: TextStyle(fontSize:  16),
+                    : Text(
+                  l10n.saveSubscriptionButton,
+                  style: const TextStyle(fontSize: 16),
                 ),
               ),
             ],

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../services/device_interop_service.dart';
-import '../../domain/models/subscription.dart';
 
-class SubscriptionDetailScreen extends StatelessWidget{
+import '../../domain/models/subscription.dart';
+import '../../l10n/app_localizations.dart';
+import '../../services/device_interop_service.dart';
+
+class SubscriptionDetailScreen extends StatelessWidget {
   final Subscription subscription;
 
   const SubscriptionDetailScreen({
@@ -14,16 +16,18 @@ class SubscriptionDetailScreen extends StatelessWidget{
   String _formatCLP(num amount) {
     final str = amount.round().toString().replaceAllMapped(
       RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-      (Match m) => '${m[1]}.',
+          (Match m) => '${m[1]}.',
     );
     return '\$ $str';
   }
 
   @override
   Widget build(BuildContext context) {
-    // TODO: implement build
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final bool isShared = subscription.sharedWith.isNotEmpty;
+    final formattedDate =
+        '${subscription.nextBillingDate.day}/${subscription.nextBillingDate.month}/${subscription.nextBillingDate.year}';
 
     return Scaffold(
       appBar: AppBar(
@@ -35,7 +39,6 @@ class SubscriptionDetailScreen extends StatelessWidget{
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            //1. Primer visual
             Center(
               child: Column(
                 children: [
@@ -67,18 +70,18 @@ class SubscriptionDetailScreen extends StatelessWidget{
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Proximo cobro: ${subscription.nextBillingDate.day}/${subscription.nextBillingDate.month}/${subscription.nextBillingDate.year}',
+                    l10n.nextBillingWithDate(formattedDate),
                     style: theme.textTheme.titleMedium,
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 48),
-
-            //2. Logica de dominio
             Text(
-              'Desglose Financiero',
-              style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+              l10n.financialBreakdownTitle,
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(height: 16),
             Card(
@@ -92,11 +95,17 @@ class SubscriptionDetailScreen extends StatelessWidget{
                 padding: const EdgeInsets.all(16.0),
                 child: Column(
                   children: [
-                    _buildDetailRow(context, 'Costo Total', _formatCLP(subscription.monthlyCost)),
+                    _buildDetailRow(
+                      context,
+                      l10n.totalCostLabel,
+                      _formatCLP(subscription.monthlyCost),
+                    ),
                     const Divider(height: 24),
                     _buildDetailRow(
                       context,
-                      'Tu cuota ${isShared ? "(Dividido)" : "(Individual)"}',
+                      isShared
+                          ? l10n.yourShareSplit
+                          : l10n.yourShareIndividual,
                       _formatCLP(subscription.costPerPerson),
                       isHighlight: true,
                     ),
@@ -105,26 +114,33 @@ class SubscriptionDetailScreen extends StatelessWidget{
               ),
             ),
             const SizedBox(height: 32),
-
-            if(isShared) ...[
+            if (isShared) ...[
               Text(
-                'Compartido con (${subscription.sharedWith.length})',
-                style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                l10n.sharedWithCount(subscription.sharedWith.length),
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 16),
-              ...subscription.sharedWith.map((user) => ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: CircleAvatar(
-                  backgroundColor: theme.colorScheme.primaryContainer,
-                  child: Text( 
-                    user.substring(0, 1).toUpperCase(),
-                    style: TextStyle(color: theme.colorScheme.onPrimaryContainer),
+              ...subscription.sharedWith.map(
+                    (user) => ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: CircleAvatar(
+                    backgroundColor: theme.colorScheme.primaryContainer,
+                    child: Text(
+                      user.isNotEmpty ? user[0].toUpperCase() : '?',
+                      style: TextStyle(
+                        color: theme.colorScheme.onPrimaryContainer,
+                      ),
+                    ),
                   ),
+                  title: Text(
+                    user,
+                    style: const TextStyle(fontWeight: FontWeight.w500),
+                  ),
+                  trailing: Text(_formatCLP(subscription.costPerPerson)),
                 ),
-                title: Text(user, style: const TextStyle(fontWeight: FontWeight.w500)),
-                trailing: Text(_formatCLP(subscription.costPerPerson)),
-              )),
-
+              ),
               const SizedBox(height: 24),
               SizedBox(
                 width: double.infinity,
@@ -138,29 +154,46 @@ class SubscriptionDetailScreen extends StatelessWidget{
                     final interop = context.read<DeviceInteropService>();
                     final quota = _formatCLP(subscription.costPerPerson);
 
-                    final message = '¡Hola! Ya se genero el cobro de ${subscription.name}. '
-                        'La cuota dividida es de $quota por persona.';
+                    final message = l10n.shareBillingMessage(
+                      subscription.name,
+                      quota,
+                    );
 
-                    interop.shareContent(message, subject: 'Cobro de ${subscription.name}');
+                    interop.shareContent(
+                      message,
+                      subject: l10n.shareBillingSubject(subscription.name),
+                    );
                   },
                   icon: const Icon(Icons.share),
-                  label: const Text('Enviar Notificacion de Cobro', style: TextStyle(fontWeight: FontWeight.bold)),
+                  label: Text(
+                    l10n.sendBillingNotificationButton,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
                 ),
               ),
             ] else ...[
               Center(
                 child: Text(
-                  'Suscripcion de uso personal',
-                  style: TextStyle(color: theme.colorScheme.onSurfaceVariant, fontStyle: FontStyle.italic),
+                  l10n.personalUseSubscription,
+                  style: TextStyle(
+                    color: theme.colorScheme.onSurfaceVariant,
+                    fontStyle: FontStyle.italic,
+                  ),
                 ),
-              )
-            ]
+              ),
+            ],
           ],
         ),
       ),
     );
   }
-  Widget _buildDetailRow(BuildContext context, String label, String value, {bool isHighlight = false}) {
+
+  Widget _buildDetailRow(
+      BuildContext context,
+      String label,
+      String value, {
+        bool isHighlight = false,
+      }) {
     final theme = Theme.of(context);
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -168,14 +201,18 @@ class SubscriptionDetailScreen extends StatelessWidget{
         Text(
           label,
           style: theme.textTheme.titleMedium?.copyWith(
-            color: isHighlight ? theme.colorScheme.primary : theme.colorScheme.onSurface,
+            color: isHighlight
+                ? theme.colorScheme.primary
+                : theme.colorScheme.onSurface,
             fontWeight: isHighlight ? FontWeight.bold : FontWeight.normal,
           ),
         ),
         Text(
           value,
           style: theme.textTheme.titleMedium?.copyWith(
-            color: isHighlight ? theme.colorScheme.primary : theme.colorScheme.onSurface,
+            color: isHighlight
+                ? theme.colorScheme.primary
+                : theme.colorScheme.onSurface,
             fontWeight: FontWeight.bold,
           ),
         ),

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
+import '../../l10n/app_localizations.dart';
 import '../../viewmodels/auth_viewmodel.dart';
+import '../widgets/language_toggle_button.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -43,13 +46,12 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _handlePasswordReset() async {
     FocusScope.of(context).unfocus();
+    final l10n = AppLocalizations.of(context)!;
     final email = _emailController.text.trim();
 
     if (email.isEmpty || !email.contains('@')) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Ingresa tu correo electronico primero para restablecer tu clave.'),
-        ),
+        SnackBar(content: Text(l10n.enterEmailFirstForReset)),
       );
       return;
     }
@@ -60,7 +62,7 @@ class _LoginScreenState extends State<LoginScreen> {
     if (sent && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Se envio un enlace de recuperacion a $email.'),
+          content: Text(AppLocalizations.of(context)!.passwordResetSent(email)),
         ),
       );
     }
@@ -78,22 +80,36 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     final authVM = context.watch<AuthViewModel>();
     final colorScheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
       backgroundColor: colorScheme.surface,
       body: SafeArea(
-        child: authVM.hasActiveSession
-            ? _buildBiometricUnlockView(context, authVM, colorScheme)
-            : _buildCredentialsView(context, authVM, colorScheme),
+        child: Column(
+          children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(24, 12, 24, 0),
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: LanguageToggleButton(),
+              ),
+            ),
+            Expanded(
+              child: authVM.hasActiveSession
+                  ? _buildBiometricUnlockView(context, authVM, colorScheme, l10n)
+                  : _buildCredentialsView(context, authVM, colorScheme, l10n),
+            ),
+          ],
+        ),
       ),
     );
   }
 
- //NO Conexion activa
   Widget _buildCredentialsView(
       BuildContext context,
       AuthViewModel authVM,
       ColorScheme colorScheme,
+      AppLocalizations l10n,
       ) {
     return Center(
       child: SingleChildScrollView(
@@ -116,7 +132,7 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 20),
 
               Text(
-                _isRegisterMode ? 'Crear cuenta en Merxsell' : 'Bienvenido a Merxsell',
+                _isRegisterMode ? l10n.createAccountTitle : l10n.welcomeTitle,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.bold,
@@ -124,9 +140,7 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                _isRegisterMode
-                    ? 'Registra tu correo para proteger tus suscripciones'
-                    : 'Inicia sesion para acceder a tu espacio financiero Merxsell',
+                _isRegisterMode ? l10n.registerSubtitle : l10n.loginSubtitle,
                 textAlign: TextAlign.center,
                 style: TextStyle(color: colorScheme.onSurfaceVariant),
               ),
@@ -143,7 +157,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 keyboardType: TextInputType.emailAddress,
                 textInputAction: TextInputAction.next,
                 decoration: InputDecoration(
-                  labelText: 'Correo electronico',
+                  labelText: l10n.emailLabel,
                   prefixIcon: const Icon(Icons.email_outlined),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
@@ -151,9 +165,9 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 validator: (value) {
                   final text = value?.trim() ?? '';
-                  if (text.isEmpty) return 'Ingresa tu correo electronico.';
+                  if (text.isEmpty) return l10n.emailRequired;
                   if (!text.contains('@') || !text.contains('.')) {
-                    return 'Correo Invalido. Reintenta.';
+                    return l10n.emailInvalid;
                   }
                   return null;
                 },
@@ -164,13 +178,14 @@ class _LoginScreenState extends State<LoginScreen> {
                 controller: _passwordController,
                 enabled: !authVM.isLoading,
                 obscureText: _obscurePassword,
-                textInputAction:
-                _isRegisterMode ? TextInputAction.next : TextInputAction.done,
+                textInputAction: _isRegisterMode
+                    ? TextInputAction.next
+                    : TextInputAction.done,
                 onFieldSubmitted: (_) {
                   if (!_isRegisterMode) _submitEmailForm();
                 },
                 decoration: InputDecoration(
-                  labelText: 'Contraseña',
+                  labelText: l10n.passwordLabel,
                   prefixIcon: const Icon(Icons.lock_outline),
                   suffixIcon: IconButton(
                     icon: Icon(
@@ -188,10 +203,10 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return 'Ingresa tu contraseña.';
+                    return l10n.passwordRequired;
                   }
                   if (value.length < 6) {
-                    return 'Debe tener al menos 6 caracteres.';
+                    return l10n.passwordMinLength;
                   }
                   return null;
                 },
@@ -206,7 +221,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   textInputAction: TextInputAction.done,
                   onFieldSubmitted: (_) => _submitEmailForm(),
                   decoration: InputDecoration(
-                    labelText: 'Confirmar contraseña',
+                    labelText: l10n.confirmPasswordLabel,
                     prefixIcon: const Icon(Icons.lock_reset_outlined),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(16),
@@ -214,7 +229,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   validator: (value) {
                     if (value != _passwordController.text) {
-                      return 'Las contraseñas no coinciden.';
+                      return l10n.passwordsDoNotMatch;
                     }
                     return null;
                   },
@@ -224,7 +239,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   alignment: Alignment.centerRight,
                   child: TextButton(
                     onPressed: authVM.isLoading ? null : _handlePasswordReset,
-                    child: const Text('Olvidaste tu contraseña?'),
+                    child: Text(l10n.forgotPassword),
                   ),
                 ),
               ],
@@ -251,7 +266,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 )
                     : Text(
-                  _isRegisterMode ? 'Crear cuenta' : 'Iniciar sesion',
+                  _isRegisterMode
+                      ? l10n.createAccountButton
+                      : l10n.signInButton,
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -267,7 +284,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     child: Text(
-                      'o continúa con',
+                      l10n.orContinueWith,
                       style: TextStyle(
                         color: colorScheme.onSurfaceVariant,
                         fontSize: 13,
@@ -291,9 +308,12 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
                 icon: const Icon(Icons.g_mobiledata, size: 30),
-                label: const Text(
-                  'Continuar con Google',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                label: Text(
+                  l10n.continueWithGoogle,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
 
@@ -303,8 +323,8 @@ class _LoginScreenState extends State<LoginScreen> {
                 onPressed: authVM.isLoading ? null : _toggleAuthMode,
                 child: Text(
                   _isRegisterMode
-                      ? 'Ya tienes cuenta? Inicia sesion'
-                      : 'No tienes cuenta? Registrate aqui',
+                      ? l10n.alreadyHaveAccount
+                      : l10n.noAccountRegister,
                 ),
               ),
             ],
@@ -314,20 +334,20 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  //Desbloqueo Biometrico
   Widget _buildBiometricUnlockView(
       BuildContext context,
       AuthViewModel authVM,
       ColorScheme colorScheme,
+      AppLocalizations l10n,
       ) {
-    final userEmail = authVM.currentUser?.email ?? 'Sesion activa';
+    final userEmail = authVM.currentUser?.email ?? l10n.activeSession;
 
     return Padding(
       padding: const EdgeInsets.all(24.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SizedBox(height: 24),
+          const SizedBox(height: 12),
 
           Expanded(
             child: Center(
@@ -344,7 +364,7 @@ class _LoginScreenState extends State<LoginScreen> {
           const SizedBox(height: 24),
 
           Text(
-            'Hola de nuevo',
+            l10n.welcomeBack,
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
               fontWeight: FontWeight.bold,
@@ -398,9 +418,9 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
             )
                 : const Icon(Icons.fingerprint, size: 32),
-            label: const Text(
-              'Ingresar con Huella',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            label: Text(
+              l10n.signInWithFingerprint,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
           ),
 
@@ -414,9 +434,9 @@ class _LoginScreenState extends State<LoginScreen> {
               padding: const EdgeInsets.symmetric(vertical: 14),
               foregroundColor: colorScheme.onSurfaceVariant,
             ),
-            child: const Text(
-              'No poseo Huella. Entrar inmediatamente.',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+            child: Text(
+              l10n.noFingerprintEnterDirectly,
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
             ),
           ),
 
@@ -425,7 +445,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ? null
                 : () => context.read<AuthViewModel>().logout(),
             icon: const Icon(Icons.swap_horiz, size: 20),
-            label: const Text('Cambiar de cuenta'),
+            label: Text(l10n.switchAccount),
           ),
 
           const SizedBox(height: 8),

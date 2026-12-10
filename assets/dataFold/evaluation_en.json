@@ -1,0 +1,50 @@
+{
+  "user_story_compliance": [
+    {
+      "id": "HU-01",
+      "titulo": "Question 1: How easy was it to complete the main flow of your solution in the application?",
+      "valor": 0,
+      "min": "1 star: It was very difficult or I could not complete the main flow.",
+      "max": "5 stars: I was able to complete the task quickly and intuitively."
+    },
+    {
+      "id": "HU-02",
+      "titulo": "Question 2: Did the mobile service or integrated hardware respond properly during the test?",
+      "valor": 0,
+      "min": "1 star: The service failed, threw errors, or froze the application.",
+      "max": "5 stars: The service operated smoothly and accurately."
+    }
+  ],
+  "usability": [
+    {
+      "id": "UX-01",
+      "titulo": "Question 3: How do you rate the navigation and visual clarity of the user interface?",
+      "valor": 0,
+      "min": "1 star: The interface is confusing, cluttered, or hard to understand.",
+      "max": "5 stars: The interface is clear, appealing, and makes it completely easy to use."
+    },
+    {
+      "id": "UX-02",
+      "titulo": "Question 4: Did the information and settings persist properly after reopening the app?",
+      "valor": 0,
+      "min": "1 star: Data and settings were lost when closing the application.",
+      "max": "5 stars: All information remained intact across sessions."
+    }
+  ],
+  "overall_rating": [
+    {
+      "id": "VAL-01",
+      "titulo": "Question 5: Did the content and usefulness of the application meet your expectations?",
+      "valor": 0,
+      "min": "1 star: The content was neither relevant nor useful for the problem addressed.",
+      "max": "5 stars: It exceeded my expectations and efficiently solves the need."
+    },
+    {
+      "id": "VAL-02",
+      "titulo": "Question 6: How likely are you to recommend this application to other users?",
+      "valor": 0,
+      "min": "1 star: I would not recommend it at all in its current state.",
+      "max": "5 stars: I would definitely recommend it for real-world use."
+    }
+  ]
+}

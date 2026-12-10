@@ -1,6 +1,8 @@
 import 'package:fintech_workspace/ui/screens/master_list_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
+import '../../l10n/app_localizations.dart';
 import '../../viewmodels/auth_viewmodel.dart';
 import 'login_screen.dart';
 
@@ -11,7 +13,7 @@ class RootScreen extends StatefulWidget {
   State<RootScreen> createState() => _RootScreenState();
 }
 
-class _RootScreenState extends State<RootScreen>{
+class _RootScreenState extends State<RootScreen> {
   @override
   void initState() {
     super.initState();
@@ -24,24 +26,25 @@ class _RootScreenState extends State<RootScreen>{
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<AuthViewModel>();
+    final l10n = AppLocalizations.of(context)!;
 
     final Widget activeScreen;
 
-    if(vm.isCheckingSession){
-      activeScreen = const Scaffold(
-        key: ValueKey('checking_session'),
+    if (vm.isCheckingSession) {
+      activeScreen = Scaffold(
+        key: const ValueKey('checking_session'),
         body: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              CircularProgressIndicator(),
-              SizedBox(height: 16),
-              Text('Verificando sesion segura...'),
+              const CircularProgressIndicator(),
+              const SizedBox(height: 16),
+              Text(l10n.checkingSecureSession),
             ],
-          )
-        )
+          ),
+        ),
       );
-    } else if(vm.isAuthenticated){
+    } else if (vm.isAuthenticated) {
       activeScreen = const KeyedSubtree(
         key: ValueKey('master_list'),
         child: MasterListScreen(),
@@ -52,6 +55,7 @@ class _RootScreenState extends State<RootScreen>{
         child: LoginScreen(),
       );
     }
+
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 250),
       child: activeScreen,

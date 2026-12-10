@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
-import '../../domain/models/subscription.dart';
 
-class SubscriptionCard extends StatelessWidget{
+import '../../domain/models/subscription.dart';
+import '../../l10n/app_localizations.dart';
+
+class SubscriptionCard extends StatelessWidget {
     final Subscription subscription;
     final VoidCallback onTap;
 
@@ -11,24 +13,24 @@ class SubscriptionCard extends StatelessWidget{
         required this.onTap,
     });
 
-    String _formatCLP(int amount){
+    String _formatCLP(int amount) {
         final str = amount.toString().replaceAllMapped(
             RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-            (Match m) => '${m[1]}.',
+                (Match m) => '${m[1]}.',
         );
         return '\$ $str';
     }
 
-    //Mejora de contexto
-    String _billingSubtitle(int days){
-        if(days == 0) return 'Cobro programado para hoy';
-        if(days == 1) return 'Proximo cobro para mañana';
-        return 'Proximo cobro en $days dias';
+    String _billingSubtitle(AppLocalizations l10n, int days) {
+        if (days == 0) return l10n.billingToday;
+        if (days == 1) return l10n.billingTomorrow;
+        return l10n.billingInDays(days);
     }
 
     @override
-    Widget build(BuildContext context){
+    Widget build(BuildContext context) {
         final theme = Theme.of(context);
+        final l10n = AppLocalizations.of(context)!;
         final isShared = subscription.sharedWith.isNotEmpty;
 
         return Card(
@@ -72,7 +74,7 @@ class SubscriptionCard extends StatelessWidget{
                                         ),
                                         const SizedBox(height: 4),
                                         Text(
-                                            _billingSubtitle(subscription.daysUntilBilling),
+                                            _billingSubtitle(l10n, subscription.daysUntilBilling),
                                             style: theme.textTheme.bodyMedium?.copyWith(
                                                 color: theme.colorScheme.onSurfaceVariant,
                                             ),
@@ -88,7 +90,9 @@ class SubscriptionCard extends StatelessWidget{
                                                     ),
                                                     const SizedBox(width: 4),
                                                     Text(
-                                                        'Compartida (${subscription.sharedWith.length + 1})',
+                                                        l10n.sharedCountBadge(
+                                                            subscription.sharedWith.length + 1,
+                                                        ),
                                                         style: theme.textTheme.labelSmall?.copyWith(
                                                             color: theme.colorScheme.secondary,
                                                         ),
