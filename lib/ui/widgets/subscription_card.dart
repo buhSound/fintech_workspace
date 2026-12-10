@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
-import '../../domain/models/subscription.dart';
 
-class SubscriptionCard extends StatelessWidget{
+import '../../domain/models/subscription.dart';
+import '../../l10n/app_localizations.dart';
+
+class SubscriptionCard extends StatelessWidget {
     final Subscription subscription;
     final VoidCallback onTap;
 
@@ -11,48 +13,53 @@ class SubscriptionCard extends StatelessWidget{
         required this.onTap,
     });
 
-    String _formatCLP(int amount){
+    String _formatCLP(int amount) {
         final str = amount.toString().replaceAllMapped(
             RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-            (Match m) => '${m[1]}.',
+                (Match m) => '${m[1]}.',
         );
         return '\$ $str';
     }
 
+    String _billingSubtitle(AppLocalizations l10n, int days) {
+        if (days == 0) return l10n.billingToday;
+        if (days == 1) return l10n.billingTomorrow;
+        return l10n.billingInDays(days);
+    }
+
     @override
-    Widget build(BuildContext context){
+    Widget build(BuildContext context) {
         final theme = Theme.of(context);
+        final l10n = AppLocalizations.of(context)!;
+        final isShared = subscription.sharedWith.isNotEmpty;
 
         return Card(
-            elevation: 2,
             margin: const EdgeInsets.only(bottom: 16.0),
-
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-            clipBehavior: Clip.antiAlias,
             child: InkWell(
                 onTap: onTap,
                 child: Padding(
                     padding: const EdgeInsets.all(16.0),
                     child: Row(
                         children: [
-                            ClipRRect(
-                                borderRadius: BorderRadius.circular(12),
-                                child: Image.asset(
-                                    subscription.logoAssetPath,
-                                    width: 56,
-                                    height: 56,
-                                    fit: BoxFit.cover,
-
-                                    errorBuilder: (context, error, stackTrace) => Container(
-                                        width: 56, 
+                            Hero(
+                                tag: subscription.id,
+                                child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(12),
+                                    child: Image.asset(
+                                        subscription.logoAssetPath,
+                                        width: 56,
                                         height: 56,
-                                        color: theme.colorScheme.surfaceContainerHighest,
-                                        child: const Icon(Icons.image_not_supported),
+                                        fit: BoxFit.cover,
+                                        errorBuilder: (context, error, stackTrace) => Container(
+                                            width: 56,
+                                            height: 56,
+                                            color: theme.colorScheme.surfaceContainerHighest,
+                                            child: const Icon(Icons.image_not_supported),
+                                        ),
                                     ),
                                 ),
                             ),
                             const SizedBox(width: 16),
-
                             Expanded(
                                 child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -67,11 +74,32 @@ class SubscriptionCard extends StatelessWidget{
                                         ),
                                         const SizedBox(height: 4),
                                         Text(
-                                            'Proximo cobro en ${subscription.daysUntilBilling} dias',
+                                            _billingSubtitle(l10n, subscription.daysUntilBilling),
                                             style: theme.textTheme.bodyMedium?.copyWith(
                                                 color: theme.colorScheme.onSurfaceVariant,
                                             ),
                                         ),
+                                        if (isShared) ...[
+                                            const SizedBox(height: 4),
+                                            Row(
+                                                children: [
+                                                    Icon(
+                                                        Icons.group,
+                                                        size: 14,
+                                                        color: theme.colorScheme.secondary,
+                                                    ),
+                                                    const SizedBox(width: 4),
+                                                    Text(
+                                                        l10n.sharedCountBadge(
+                                                            subscription.sharedWith.length + 1,
+                                                        ),
+                                                        style: theme.textTheme.labelSmall?.copyWith(
+                                                            color: theme.colorScheme.secondary,
+                                                        ),
+                                                    ),
+                                                ],
+                                            ),
+                                        ],
                                     ],
                                 ),
                             ),

@@ -1,0 +1,136 @@
+{
+  "@@locale": "es",
+  "appTitle": "Merxsell",
+  "changeLanguageTooltip": "Cambiar idioma",
+  "checkingSecureSession": "Verificando sesión segura...",
+
+  "createAccountTitle": "Crear cuenta en Merxsell",
+  "welcomeTitle": "Bienvenido a Merxsell",
+  "registerSubtitle": "Registra tu correo para proteger tus suscripciones",
+  "loginSubtitle": "Inicia sesión para acceder a tu espacio financiero Merxsell",
+  "emailLabel": "Correo electrónico",
+  "emailRequired": "Ingresa tu correo electrónico.",
+  "emailInvalid": "Correo inválido. Reintenta.",
+  "passwordLabel": "Contraseña",
+  "passwordRequired": "Ingresa tu contraseña.",
+  "passwordMinLength": "Debe tener al menos 6 caracteres.",
+  "confirmPasswordLabel": "Confirmar contraseña",
+  "passwordsDoNotMatch": "Las contraseñas no coinciden.",
+  "forgotPassword": "¿Olvidaste tu contraseña?",
+  "enterEmailFirstForReset": "Ingresa tu correo electrónico primero para restablecer tu clave.",
+  "passwordResetSent": "Se envió un enlace de recuperación a {email}.",
+  "@passwordResetSent": {
+    "placeholders": {
+      "email": { "type": "String" }
+    }
+  },
+  "createAccountButton": "Crear cuenta",
+  "signInButton": "Iniciar sesión",
+  "orContinueWith": "o continúa con",
+  "continueWithGoogle": "Continuar con Google",
+  "alreadyHaveAccount": "¿Ya tienes cuenta? Inicia sesión",
+  "noAccountRegister": "¿No tienes cuenta? Regístrate aquí",
+  "activeSession": "Sesión activa",
+  "welcomeBack": "Hola de nuevo",
+  "signInWithFingerprint": "Ingresar con Huella",
+  "noFingerprintEnterDirectly": "No poseo Huella. Entrar inmediatamente.",
+  "switchAccount": "Cambiar de cuenta",
+
+  "mySubscriptionsTitle": "Mis Suscripciones",
+  "evaluateAppTooltip": "Evaluar App",
+  "logoutTooltip": "Cerrar Sesión",
+  "totalMonthlySpend": "Gasto Mensual Total",
+  "newSubscriptionFab": "Nueva",
+  "syncingWithCloud": "Sincronizando con la nube...",
+  "noSubscriptionsTitle": "No tienes suscripciones registradas",
+  "noSubscriptionsSubtitle": "Presiona \"Nueva\" para agregar tu primera suscripción en la nube.",
+  "subscriptionDeleted": "{name} eliminada",
+  "@subscriptionDeleted": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "undoAction": "Deshacer",
+
+  "newSubscriptionTitle": "Nueva Suscripción",
+  "offlineSaveError": "No se pudo crear la suscripción sin conexión.",
+  "subscriptionNameLabel": "Ej: ChatGPT",
+  "subscriptionNameRequired": "Ingresa un nombre",
+  "monthlyCostLabel": "Costo mensual (CLP)",
+  "monthlyCostRequired": "Ingresa un costo",
+  "monthlyCostInvalidNumber": "Ingresa solo números",
+  "monthlyCostMustBePositive": "El costo debe ser mayor a 0",
+  "shareWithLabel": "Compartir con (nombres separados por coma)",
+  "shareWithHint": "Ej. Diego, Tobby, Gian",
+  "nextBillingDateLabel": "Fecha del próximo cobro",
+  "saveSubscriptionButton": "Guardar Suscripción",
+
+  "nextBillingWithDate": "Próximo cobro: {date}",
+  "@nextBillingWithDate": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "financialBreakdownTitle": "Desglose Financiero",
+  "totalCostLabel": "Costo Total",
+  "yourShareSplit": "Tu cuota (Dividido)",
+  "yourShareIndividual": "Tu cuota (Individual)",
+  "sharedWithCount": "Compartido con ({count})",
+  "@sharedWithCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "shareBillingMessage": "¡Hola! Ya se generó el cobro de {name}. La cuota dividida es de {quota} por persona.",
+  "@shareBillingMessage": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "quota": { "type": "String" }
+    }
+  },
+  "shareBillingSubject": "Cobro de {name}",
+  "@shareBillingSubject": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "sendBillingNotificationButton": "Enviar Notificación de Cobro",
+  "personalUseSubscription": "Suscripción de uso personal",
+
+  "billingToday": "Cobro programado para hoy",
+  "billingTomorrow": "Próximo cobro mañana",
+  "billingInDays": "Próximo cobro en {days} días",
+  "@billingInDays": {
+    "placeholders": {
+      "days": { "type": "int" }
+    }
+  },
+  "sharedCountBadge": "Compartida ({count})",
+  "@sharedCountBadge": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+
+  "evaluateAppTitle": "Evaluar Aplicación",
+  "rateAllQuestionsWarning": "Por favor, califica todas las preguntas antes de enviar.",
+  "evaluationFeedbackHeader": "📋 Feedback de Evaluación - Merxsell",
+  "evaluationScoreLine": "⭐ Puntuación: {score}/5",
+  "@evaluationScoreLine": {
+    "placeholders": {
+      "score": { "type": "int" }
+    }
+  },
+  "evaluationCompletedTitle": "¡Evaluación Completada!",
+  "evaluationCompletedBody": "Gracias por responder la encuesta. Estos resultados nos servirán para mejorar tu experiencia en Merxsell.",
+  "evaluationShareSubject": "Resultados de Evaluación de Usuario",
+  "continueButton": "Continuar",
+  "evaluationIntro": "Ayúdanos a mejorar calificando tu experiencia en las siguientes áreas.",
+  "submitEvaluationButton": "Enviar Evaluación",
+  "evaluationLoadError": "No se pudo cargar la encuesta: {error}",
+  "@evaluationLoadError": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  }
+}
